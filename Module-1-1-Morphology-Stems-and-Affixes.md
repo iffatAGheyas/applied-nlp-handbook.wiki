@@ -66,3 +66,18 @@ print(simple_tokenize(text))
 ['Hello', ',', 'NLP', 'world', '!', 'Let', "'", 's', 'tokenize', ':', 'words', ',', 'punctuation', '.', '.', '.']
 
 ```
+
+## Enhanced Regex for URLs & Contractions
+```python
+pattern = r"""
+  https?://\S+            # URLs
+  |@\w+                   # mentions
+  |#\w+                   # hashtags
+  |[A-Za-z]+(?:'[A-Za-z]+)?  # words with apostrophes
+  |\d+(?:\.\d+)?          # numbers
+  |[^\s\w]                # other characters
+"""
+tokenizer = re.compile(pattern, re.VERBOSE)
+text = "Visit https://ex.com, it's #NLP @user!"
+print(tokenizer.findall(text))
+```
