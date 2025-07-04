@@ -51,3 +51,39 @@ print(clean)
 ```text
 Contact:   or visit
 ```
+
+2.3 Stripping Punctuation, Digits & Special Characters
+Remove non-alphanumeric characters and optionally digits:
+```python
+def strip_punct_digits(text: str, remove_digits: bool = True) -> str:
+    if remove_digits:
+        pattern = r'[^A-Za-z\s]'
+    else:
+        pattern = r'[^\w\s]'
+    return re.sub(pattern, ' ', text)
+
+# Demo
+raw = "Call me at (555) 123-4567!"
+print(strip_punct_digits(raw))
+# → "Call me at     "
+```
+### Output:
+```text
+Call me at 
+```
+## 2.4 Collapsing Whitespace
+Merge multiple spaces/tabs/newlines into single spaces, then trim:
+```python
+def collapse_whitespace(text: str) -> str:
+    return re.sub(r'\s+', ' ', text).strip()
+
+# Demo
+raw = "This   is \n\t an   example."
+print(collapse_whitespace(raw))
+# → "This is an example."
+
+```
+### Output:
+```text
+This is an example.
+```
