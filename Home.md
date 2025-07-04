@@ -1,11 +1,9 @@
-# Revised NLP Application–Focused Syllabus
-
-This syllabus replaces the heavy statistical theory with hands-on **NLP applications** your potential employers will value. Each module links to its page for content, code, and demos.
+# NLP Application–Focused Syllabus
 
 ---
 
 ## Part I: Foundations  
-1. [Module 1: Linguistic & Computational Foundations](Module-1-Linguistic-and-Computational-Foundations)  
+1. [Module 1: Linguistic & Computational Foundations](https://github.com/iffatAGheyas/applied-nlp-handbook/wiki/Module1)  
 2. [Module 2: Text Cleaning & Preprocessing](Module-2-Text-Cleaning-and-Preprocessing)  
 3. [Module 3: Text Representations (BoW, TF–IDF & Embeddings)](Module-3-Text-Representations)  
 
