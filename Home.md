@@ -43,5 +43,5 @@
 - **Chatbot App**: Transformer-based Q&A  
 - **Translation Tool**: Fine-tune on a small bilingual corpus  
 
-By completing these modules and projects, you’ll demonstrate to employers that you not only understand core NLP methods but can also apply them end-to-end—ingesting raw text, building models, evaluating results, and deploying real applications.  
+
 
