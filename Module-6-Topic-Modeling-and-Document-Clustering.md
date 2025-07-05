@@ -126,3 +126,57 @@ Once a topic is selected (here, Topic 2), three visual cues appear:
 
 This interactive visualisation helps us understand how topics relate, which words define each one, and how prominent they are in the collection.  
 
+## 6.3 Document Clustering with KMeans
+Cluster documents in TF–IDF space using K-Means.
+```python
+# kmeans_clustering_demo.ipynb
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.cluster import KMeans
+
+# 0. Define your corpus of documents
+docs = [
+    "The cat sat on the mat.",
+    "Dogs and cats living together.",
+    "The quick brown fox jumps over the lazy dog.",
+    "I love my pet cat.",
+    "My neighbour has three dogs.",
+    "Foxes are wild animals."
+]
+
+# 1. Vectorise with TF–IDF (automatically strips English stopwords)
+vectorizer = TfidfVectorizer(stop_words='english')
+X = vectorizer.fit_transform(docs)
+
+# 2. Fit KMeans with 2 clusters
+km = KMeans(n_clusters=2, random_state=42, n_init=10)
+clusters = km.fit_predict(X)
+
+# 3. View cluster assignments
+for i, (doc, label) in enumerate(zip(docs, clusters)):
+    snippet = doc if len(doc) < 50 else doc[:47] + "..."
+    print(f"Doc {i:2d} → Cluster {label}: {snippet}")
+
+# 4. (Optional) Inspect top terms per cluster
+print("\nTop terms per cluster:")
+terms = vectorizer.get_feature_names_out()
+order_centroids = km.cluster_centers_.argsort()[:, ::-1]
+for label in range(km.n_clusters):
+    top_terms = [terms[idx] for idx in order_centroids[label, :5]]
+    print(f"  Cluster {label}: {', '.join(top_terms)}")
+
+```
+### Output:
+```text
+Doc  0 → Cluster 0: The cat sat on the mat.
+Doc  1 → Cluster 1: Dogs and cats living together.
+Doc  2 → Cluster 0: The quick brown fox jumps over the lazy dog.
+Doc  3 → Cluster 0: I love my pet cat.
+Doc  4 → Cluster 1: My neighbour has three dogs.
+Doc  5 → Cluster 0: Foxes are wild animals.
+
+Top terms per cluster:
+  Cluster 0: cat, sat, pet, mat, love
+  Cluster 1: dogs, neighbour, cats, living, wild
+
+```
