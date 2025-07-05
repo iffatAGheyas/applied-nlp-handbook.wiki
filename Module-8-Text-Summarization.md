@@ -92,3 +92,34 @@ Summary:
  Recent advances in deep learning have dramatically improved performance across many tasks . Yet challenges remain in low-resource languages, commonsense reasoning, and bias mitigation .
 
 ```
+## 8.3 Evaluation with ROUGE
+```python
+# 1. Install rouge-score in this notebook’s environment
+%pip install --quiet rouge-score
+
+# 2. Imports
+from rouge_score import rouge_scorer
+
+# 3. Reference (gold) summary
+reference = (
+    "NLP combines linguistics, CS, and AI to let machines understand language. "
+    "Deep learning advances have boosted many tasks, yet low-resource languages and bias remain challenges."
+)
+
+# 4. System summary (from your summarizer)
+system = result[0]['summary_text']
+
+# 5. Compute ROUGE-1, ROUGE-2, and ROUGE-L
+scorer = rouge_scorer.RougeScorer(['rouge1', 'rouge2', 'rougeL'], use_stemmer=True)
+scores = scorer.score(reference, system)
+
+# 6. Display the scores
+for key, val in scores.items():
+    print(f"{key}: precision={val.precision:.2f}, recall={val.recall:.2f}, f1={val.fmeasure:.2f}")
+```
+### Output:
+```text
+rouge1: precision=0.58, recall=0.54, f1=0.56
+rouge2: precision=0.26, recall=0.24, f1=0.25
+rougeL: precision=0.46, recall=0.42, f1=0.44
+```
