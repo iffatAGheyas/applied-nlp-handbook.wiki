@@ -67,8 +67,64 @@ The `lda.print_topics()` output shows two topics, each represented by its top wo
 
 
 ## 6.2 Interactive Topic Visualization (pyLDAvis)
-Visualize topic–word distributions and inter-topic distances.
+After training an LDA model, the **pyLDAvis** toolkit provides an interactive, browser-based view of your topics, as shown in the image below. Here’s how to interpret the three main panels:
+
 
 ![image](https://github.com/user-attachments/assets/7dfbcf3d-8946-4366-b8f2-abb5d3ee6f9a)
 
+
+### 1. Intertopic Distance Map
+
+![Intertopic Distance Map](images/module6_2_pyldavis_intertopic.png)
+
+- **Circles**  
+  Each circle represents a topic. The number inside is the topic ID (e.g. “1”, “2”).
+
+- **Position**  
+  Circles are positioned via multidimensional scaling on their word distributions:  
+  - **Close together** → topics share many high-probability words  
+  - **Far apart** → topics are more distinct
+
+- **Size**  
+  Proportional to the topic’s overall prevalence in the corpus (larger circle → more tokens assigned to that topic).
+
+---
+
+### 2. Top-Terms Bar Chart
+
+![Top Terms for Topic 2](images/module6_2_pyldavis_terms.png)
+
+Once a topic is selected (here, Topic 2), three visual cues appear:
+
+- **Light-blue bars**  
+  Indicate each term’s **overall frequency** in the entire corpus, \(P(w)\).
+
+- **Red bars**  
+  Indicate the **estimated frequency** of that term within the selected topic, \(P(w \mid \text{topic})\).
+
+- **Dark-blue highlighting** on the term labels  
+  Marks the top-\(K\) terms **ranked by the current relevance metric**. The **λ slider** adjusts the balance between raw frequency and topical lift:  
+  \[
+    \text{relevance}(w, t) = \lambda \,P(w \mid t)\;+\;(1-\lambda)\,\frac{P(w \mid t)}{P(w)}.
+  \]
+  - At the default \(\lambda=0.33\), there is a balance between general frequency and topic-specific distinctiveness.
+
+---
+
+### 3. Marginal Topic Distribution
+
+![Marginal Topic Distribution Legend](images/module6_2_pyldavis_marginal.png)
+
+- Displays a bubble legend (2%, 5%, 10%) to indicate what circle-sizes correspond to in terms of **token share**.  
+- Use this to gauge whether a topic is very common or represents only a small slice of the corpus.
+
+---
+
+**How to use this visualisation**  
+1. **Explore topic similarity** on the distance map—identify overlapping themes or clear outliers.  
+2. **Select a topic** (via the text box or “Previous/Next Topic” buttons) to update the Top-Terms view.  
+3. **Adjust λ** to shift focus between high-frequency words and those with high lift (uniquely topical).  
+4. **Export** the full interactive HTML (`module6_2_pyldavis.html`) to share or embed in your repository/wiki.
+
+This interactive visualisation helps us understand how topics relate, which words define each one, and how prominent they are in the collection.  
 
