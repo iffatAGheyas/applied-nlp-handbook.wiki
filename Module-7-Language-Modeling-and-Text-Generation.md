@@ -166,3 +166,94 @@ trainer.train()
 ```text
 TrainOutput(global_step=2, training_loss=7.136963844299316, metrics={'train_runtime': 2.4136, 'train_samples_per_second': 1.657, 'train_steps_per_second': 0.829, 'total_flos': 65323008000.0, 'train_loss': 7.136963844299316, 'epoch': 1.0})
 ```
+
+## 7.4 Evaluation via Perplexity
+```python
+# finetune_and_evaluate_legacy.ipynb
+
+# 1. (Re-)install if you need a specific transformers version:
+# %pip install --quiet "transformers<4.10.0" datasets
+
+import math
+from transformers import AutoTokenizer, AutoModelForCausalLM, Trainer, TrainingArguments
+from datasets import Dataset
+
+# 2. Load GPT-2 and add pad token
+model_name = "gpt2"
+tokenizer  = AutoTokenizer.from_pretrained(model_name)
+model      = AutoModelForCausalLM.from_pretrained(model_name)
+tokenizer.pad_token = tokenizer.eos_token
+model.resize_token_embeddings(len(tokenizer))
+
+# 3. Tiny dataset
+texts = [
+    "Hello world.",
+    "NLP is fascinating.",
+    "Transformers power modern AI.",
+    "Text generation is creative."
+]
+ds = Dataset.from_dict({"text": texts})
+
+# 4. Tokenisation + labels
+def tokenize_fn(batch):
+    enc = tokenizer(
+        batch["text"],
+        truncation=True,
+        padding="max_length",
+        max_length=32
+    )
+    enc["labels"] = enc["input_ids"].copy()
+    return enc
+
+tok_ds = ds.map(tokenize_fn, batched=True, remove_columns=["text"])
+tok_ds.set_format(type="torch", columns=["input_ids", "attention_mask", "labels"])
+
+# 5. TrainingArguments (legacy)
+args = TrainingArguments(
+    output_dir="./finetuned",
+    per_device_train_batch_size=2,
+    num_train_epochs=1,
+    logging_steps=5,
+    no_cuda=True,
+    # save_steps=10,       # optionally control checkpointing frequency
+    # eval_steps=10,       # there's no built-in evaluation strategy—see below
+)
+
+# 6. Trainer
+trainer = Trainer(
+    model=model,
+    args=args,
+    train_dataset=tok_ds,
+    eval_dataset=tok_ds   # you can still pass eval_dataset
+)
+
+# 7. Train
+trainer.train()
+
+# 8. Evaluate and compute perplexity
+eval_results = trainer.evaluate()  # runs at end of training
+perplexity = math.exp(eval_results["eval_loss"])
+print(f"Eval loss  = {eval_results['eval_loss']:.4f}")
+print(f"Perplexity = {perplexity:.2f}")
+
+```
+### Output:
+```text
+Eval loss  = 4.6768
+Perplexity = 107.43
+```
+## 7.5 Prompt Engineering & Use Cases
+
+- Zero-shot classification using prompts  
+- Text continuation for storytelling  
+- Chatbot prototypes by alternating prompts  
+```python
+# Example: zero-shot sentiment
+from transformers import pipeline
+sentiment = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
+print(sentiment("I love NLP tutorials!"))
+```
+### Output:
+```text
+[{'label': 'POSITIVE', 'score': 0.9996709823608398}]
+```
