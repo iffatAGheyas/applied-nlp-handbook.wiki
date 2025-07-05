@@ -125,3 +125,36 @@ Jeff Bezos           PER    15-25
 Berlin University    ORG    34-51
 ```
 
+## 5.4 Evaluation with seqeval
+Compute precision/recall/F₁ for sequence labels:
+```python
+# 1. Install seqeval (only needs to run once per kernel)
+%pip install --quiet seqeval
+
+# 2. Import
+from seqeval.metrics import classification_report
+
+# --- 
+# At this point you should have:
+#   y_test:  a list of sequences, e.g. [['B-PER','O','B-LOC'], ['O','B-ORG',...], ...]
+#   y_pred:  a list (or numpy array) with the same shape, containing predicted tags.
+
+# If your y_test / y_pred are numpy arrays, convert them to lists of lists of strings:
+# For example, if y_test is an array of shape (n_sents, max_len), do:
+# y_test_list = [list(seq) for seq in y_test]
+# y_pred_list = [list(seq) for seq in y_pred]
+
+# But if they’re already Python lists of lists, just rename:
+y_test_list = [list(seq) for seq in y_test]
+y_pred_list = [list(seq) for seq in y_pred]
+
+# 3. Print the seqeval classification report
+print(classification_report(
+    y_test_list,
+    y_pred_list,
+    zero_division='0'   # fills 0.0 for any undefined precision/recall instead of error
+))
+
+```
+### Output:
+![image](https://github.com/user-attachments/assets/8db57ef2-e9f4-4a0e-a24a-030f5ab55222)
