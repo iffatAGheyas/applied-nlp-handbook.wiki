@@ -68,6 +68,30 @@ The `lda.print_topics()` output shows two topics, each represented by its top wo
 
 ## 6.2 Interactive Topic Visualization (pyLDAvis)
 After training an LDA model, the **pyLDAvis** toolkit provides an interactive, browser-based view of your topics, as shown in the image below. Here’s how to interpret the three main panels:
+```python
+# 1. Install pyLDAvis into this notebook’s environment
+%pip install --quiet pyLDAvis
+
+# 2. Imports
+import pyLDAvis
+import pyLDAvis.gensim_models as gensimvis
+
+# 3. Prepare the LDA vis data
+#    - lda: your trained Gensim LdaModel
+#    - corpus_bow: your corpus in BoW format
+#    - dictionary: your Gensim Dictionary
+vis_data = gensimvis.prepare(lda, corpus_bow, dictionary)
+
+# 4. Display inline in Jupyter
+pyLDAvis.display(vis_data)
+
+# 5. Optionally, save to HTML for embedding or sharing
+#    (make sure the 'images/' folder exists or change the path)
+pyLDAvis.save_html(vis_data, 'images/module6_2_pyldavis.html')
+
+print("pyLDAvis visualization ready (and saved to images/module6_2_pyldavis.html)")
+
+```
 
 
 ![image](https://github.com/user-attachments/assets/7dfbcf3d-8946-4366-b8f2-abb5d3ee6f9a)
