@@ -2,10 +2,9 @@
 
 This module covers three common ways to convert text into numeric features for NLP models:
 
-- [3.1 Bag-of-Words & Count Vectors](Module-3-1-Bag-of-Words-and-Count-Vectors)  
-- [3.2 TF–IDF Representation](Module-3-2-TF-IDF-Representation)  
-- [3.3 Word Embeddings (Word2Vec & GloVe)](Module-3-3-Word-Embeddings-Word2Vec-GloVe)  
-
+- 3.1 Bag-of-Words & Count Vectors 
+- 3.2 TF–IDF Representation  
+- 3.3 Word Embeddings (Word2Vec & GloVe)
 ---
 
 ## 3.1 Bag-of-Words & Count Vectors
