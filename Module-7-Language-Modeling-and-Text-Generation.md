@@ -94,7 +94,7 @@ Think about what happens when you combine dreams with reality. When you're in a 
 ```
 
 ## 7.3 Fine-tuning on a Toy Corpus
-``python
+```python
 # 1. Install required libraries (only needs to run once per kernel)
 %pip install --quiet transformers datasets
 
