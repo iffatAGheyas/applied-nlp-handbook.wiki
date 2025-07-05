@@ -204,3 +204,58 @@ Top terms per cluster:
   Cluster 1: dogs, neighbour, cats, living, wild
 
 ```
+## 6.4 Evaluation Metrics
+Topic Coherence (gensim)
+```python
+# lda_coherence_demo.ipynb
+
+from gensim import corpora, models
+from gensim.models.coherencemodel import CoherenceModel
+import nltk
+
+# --- 0. Example raw documents (replace these with your own preprocessed texts) ---
+raw_docs = [
+    "Human machine interface for lab abc computer applications",
+    "A survey of user opinion of computer system response time",
+    "The EPS user interface management system",
+    "System and human system engineering testing of EPS",
+    "Relation of user perceived response time to error measurement"
+]
+
+# --- 1. Tokenise / preprocess (very basic) ---
+texts = [
+    [word.lower() for word in nltk.word_tokenize(doc) if word.isalpha()]
+    for doc in raw_docs
+]
+
+# --- 2. Build the dictionary and BoW corpus ---
+dictionary = corpora.Dictionary(texts)
+corpus_bow = [dictionary.doc2bow(text) for text in texts]
+
+# --- 3. Train an LDA model ---
+lda = models.LdaModel(
+    corpus=corpus_bow,
+    id2word=dictionary,
+    num_topics=3,
+    random_state=42,
+    update_every=1,
+    passes=10,
+    alpha='auto',
+    per_word_topics=True
+)
+
+# --- 4. Compute coherence using the c_v metric ---
+coherence_model = CoherenceModel(
+    model=lda,
+    texts=texts,
+    dictionary=dictionary,
+    coherence='c_v'
+)
+coherence_score = coherence_model.get_coherence()
+print(f"Coherence Score (c_v): {coherence_score:.4f}")
+
+```
+### Output:
+```text
+Coherence Score (c_v): 0.3562
+```
