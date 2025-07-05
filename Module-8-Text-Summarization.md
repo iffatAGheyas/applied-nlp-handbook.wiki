@@ -39,7 +39,56 @@ for sentence in summary:
 
 ```
 ### Output:
-
+```text
 Summary:
  - Natural Language Processing (NLP) is a field at the intersection of linguistics, computer science, and artificial intelligence.
  - Yet challenges remain in low-resource languages, commonsense reasoning, and bias mitigation.
+```
+
+## 8.2 Abstractive Summarization with Transformers
+```python
+# summarization_pipeline_demo.ipynb
+
+# 1. Install transformers if needed (run once per kernel)
+# %pip install --quiet transformers
+
+from transformers import pipeline
+
+# 2. Define your document to summarise
+doc = """
+Natural Language Processing (NLP) is a field at the intersection of linguistics, computer science, 
+and artificial intelligence. It enables machines to understand human language. 
+Applications include machine translation, sentiment analysis, summarization, and more.
+Recent advances in deep learning have dramatically improved performance across many tasks.
+Yet challenges remain in low-resource languages, commonsense reasoning, and bias mitigation.
+"""
+
+# 3. Load a small BART model for CPU
+summarizer = pipeline(
+    "summarization",
+    model="sshleifer/distilbart-cnn-12-6",
+    tokenizer="sshleifer/distilbart-cnn-12-6",
+    device=-1  # CPU
+)
+
+# 4. Prepare a longer document (e.g., by repeating)
+long_doc = doc * 3  # just to exceed the model's typical input length
+
+# 5. Run summarization
+result = summarizer(
+    long_doc,
+    max_length=50,
+    min_length=20,
+    do_sample=False
+)
+
+# 6. Print the summary
+print("Summary:")
+print(result[0]['summary_text'])
+```
+### Output:
+```text
+Summary:
+ Recent advances in deep learning have dramatically improved performance across many tasks . Yet challenges remain in low-resource languages, commonsense reasoning, and bias mitigation .
+
+```
