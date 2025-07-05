@@ -75,8 +75,7 @@ After training an LDA model, the **pyLDAvis** toolkit provides an interactive, b
 
 ### 1. Intertopic Distance Map
 
-![Intertopic Distance Map](images/module6_2_pyldavis_intertopic.png)
-
+!Intertopic Distance Map
 - **Circles**  
   Each circle represents a topic. The number inside is the topic ID (e.g. “1”, “2”).
 
@@ -92,7 +91,7 @@ After training an LDA model, the **pyLDAvis** toolkit provides an interactive, b
 
 ### 2. Top-Terms Bar Chart
 
-![Top Terms for Topic 2](images/module6_2_pyldavis_terms.png)
+!Top Terms for Topic 2
 
 Once a topic is selected (here, Topic 2), three visual cues appear:
 
@@ -113,8 +112,7 @@ Once a topic is selected (here, Topic 2), three visual cues appear:
 
 ### 3. Marginal Topic Distribution
 
-![Marginal Topic Distribution Legend](images/module6_2_pyldavis_marginal.png)
-
+!Marginal Topic Distribution Legend
 - Displays a bubble legend (2%, 5%, 10%) to indicate what circle-sizes correspond to in terms of **token share**.  
 - Use this to gauge whether a topic is very common or represents only a small slice of the corpus.
 
