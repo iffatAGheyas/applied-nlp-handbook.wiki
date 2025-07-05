@@ -75,7 +75,7 @@ After training an LDA model, the **pyLDAvis** toolkit provides an interactive, b
 
 ### 1. Intertopic Distance Map
 
-!Intertopic Distance Map
+Intertopic Distance Map
 - **Circles**  
   Each circle represents a topic. The number inside is the topic ID (e.g. “1”, “2”).
 
@@ -91,7 +91,7 @@ After training an LDA model, the **pyLDAvis** toolkit provides an interactive, b
 
 ### 2. Top-Terms Bar Chart
 
-!Top Terms for Topic 2
+Top Terms for Topic 2
 
 Once a topic is selected (here, Topic 2), three visual cues appear:
 
