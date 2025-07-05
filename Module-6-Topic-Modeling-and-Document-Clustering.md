@@ -69,5 +69,6 @@ The `lda.print_topics()` output shows two topics, each represented by its top wo
 ## 6.2 Interactive Topic Visualization (pyLDAvis)
 Visualize topic–word distributions and inter-topic distances.
 
-![image](https://github.com/user-attachments/assets/4364a09b-ae37-41c4-97f9-b29fc73fe007)
+![image](https://github.com/user-attachments/assets/7dfbcf3d-8946-4366-b8f2-abb5d3ee6f9a)
+
 
