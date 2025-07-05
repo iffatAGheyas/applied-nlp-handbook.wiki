@@ -27,3 +27,142 @@ print(generate_text(prompt))
 In a world where machines dream, we need to be able to do things that are not possible.
 
 ```
+## 7.2 Sampling Strategies
+```python
+# Make sure you have transformers installed:
+# %pip install --quiet transformers
+
+from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+
+# 1. Load model & tokenizer
+model_name = "gpt2"
+tokenizer  = AutoTokenizer.from_pretrained(model_name)
+model      = AutoModelForCausalLM.from_pretrained(model_name)
+
+# 2. Build a generation pipeline (CPU)
+generator = pipeline(
+    "text-generation",
+    model=model,
+    tokenizer=tokenizer,
+    device=-1           # use CPU
+)
+
+# 3. A small helper that passes all flags through
+def generate_text(prompt: str,
+                  do_sample: bool = False,
+                  top_k: int     = None,
+                  top_p: float   = None,
+                  max_new_tokens: int = 50) -> str:
+    out = generator(
+        prompt,
+        do_sample=do_sample,
+        top_k=top_k,
+        top_p=top_p,
+        max_new_tokens=max_new_tokens,
+        pad_token_id=tokenizer.eos_token_id
+    )
+    # out is a list of dicts; grab the generated text
+    return out[0]["generated_text"]
+
+# 4. Your prompt
+prompt = "In a world where machines dream,"
+
+# 5. Three decodings
+print("Greedy  :", generate_text(prompt, do_sample=False))
+print("Top-k    :", generate_text(prompt, do_sample=True,  top_k=50))
+print("Top-p    :", generate_text(prompt, do_sample=True,  top_p=0.9))
+
+```
+### Output:
+```text
+Greedy  : In a world where machines dream, we need to be able to do things that are not possible in the real world.
+
+The world is not a simulation. It is a reality.
+
+The world is not a simulation. It is a reality.
+
+The world is
+Top-k    : In a world where machines dream, we can find ourselves in a world where machines are always real.
+
+It's easy to see why.
+
+The world where machines dream has the potential to be a real world, where we can't escape our dreams, and where the future
+Top-p    : In a world where machines dream, and where we can live in a world where we can dream, we have to work with a new type of dream.
+
+Think about what happens when you combine dreams with reality. When you're in a dream, you can see your vision and
+
+```
+
+## 7.3 Fine-tuning on a Toy Corpus
+``python
+# 1. Install required libraries (only needs to run once per kernel)
+%pip install --quiet transformers datasets
+
+# 2. Imports
+from transformers import AutoTokenizer, AutoModelForCausalLM, Trainer, TrainingArguments
+from datasets import Dataset
+
+# 3. Load model & tokenizer
+model_name = "gpt2"
+tokenizer  = AutoTokenizer.from_pretrained(model_name)
+model      = AutoModelForCausalLM.from_pretrained(model_name)
+
+# 4. Ensure we have a pad token (GPT-2 has none by default)
+#    We’ll just alias pad_token to the existing eos_token
+tokenizer.pad_token = tokenizer.eos_token
+model.resize_token_embeddings(len(tokenizer))
+
+# 5. Prepare tiny dataset
+texts = [
+    "Hello world.",
+    "NLP is fascinating.",
+    "Transformers power modern AI.",
+    "Text generation is creative."
+]
+ds = Dataset.from_dict({"text": texts})
+
+# 6. Tokenization + label setup
+def tokenize_fn(batch):
+    enc = tokenizer(
+        batch["text"],
+        truncation=True,
+        padding="max_length",
+        max_length=32
+    )
+    # For causal‐LM fine‐tuning, labels are just the input_ids
+    enc["labels"] = enc["input_ids"].copy()
+    return enc
+
+tok_ds = ds.map(
+    tokenize_fn,
+    batched=True,
+    remove_columns=["text"]
+)
+tok_ds.set_format(
+    type="torch",
+    columns=["input_ids", "attention_mask", "labels"]
+)
+
+# 7. Training arguments
+args = TrainingArguments(
+    output_dir="./finetuned",
+    per_device_train_batch_size=2,
+    num_train_epochs=1,
+    logging_steps=5,
+    no_cuda=True,            # force CPU
+    save_strategy="no"       # don’t write checkpoints for this tiny demo
+)
+
+# 8. Trainer and fine-tune
+trainer = Trainer(
+    model=model,
+    args=args,
+    train_dataset=tok_ds
+)
+trainer.train()
+
+```
+### Output:
+```text
+TrainOutput(global_step=2, training_loss=7.136963844299316, metrics={'train_runtime': 2.4136, 'train_samples_per_second': 1.657, 'train_steps_per_second': 0.829, 'total_flos': 65323008000.0, 'train_loss': 7.136963844299316, 'epoch': 1.0})
+```
