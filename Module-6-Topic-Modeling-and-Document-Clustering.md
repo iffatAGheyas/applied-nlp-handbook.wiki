@@ -259,3 +259,40 @@ print(f"Coherence Score (c_v): {coherence_score:.4f}")
 ```text
 Coherence Score (c_v): 0.3562
 ```
+
+## Clustering Silhouette Score
+```python
+from sklearn.metrics import silhouette_score
+
+sil_score = silhouette_score(X, clusters)
+print("Silhouette Score:", sil_score)
+
+```
+### Output:
+```text
+Silhouette Score: 0.07305875685814943
+```
+
+## 6.5 Alternative: NMF for Topic Extraction
+Non-negative Matrix Factorization (NMF) can also extract topics:
+
+```python
+from sklearn.decomposition import NMF
+
+# 1. Fit NMF with 2 components
+nmf = NMF(n_components=2, random_state=42)
+W = nmf.fit_transform(X)      # document-topic matrix
+H = nmf.components_           # topic-word matrix
+
+# 2. Display top words per topic
+feature_names = vectorizer.get_feature_names_out()
+for topic_idx, topic in enumerate(H):
+    top_words = [feature_names[i] for i in topic.argsort()[-5:][::-1]]
+    print(f"Topic {topic_idx}:", top_words)
+```
+### Output:
+```text
+Topic 0: ['dogs', 'neighbour', 'cats', 'living', 'jumps']
+Topic 1: ['cat', 'sat', 'pet', 'mat', 'love']
+
+```
