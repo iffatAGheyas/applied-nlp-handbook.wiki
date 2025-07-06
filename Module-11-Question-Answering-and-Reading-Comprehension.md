@@ -247,3 +247,37 @@ trainer.train()
 TrainOutput(global_step=1, training_loss=4.834149360656738, metrics={'train_runtime': 3.4114, 'train_samples_per_second': 0.586, 'train_steps_per_second': 0.293, 'total_flos': 130648378368.0, 'train_loss': 4.834149360656738, 'epoch': 1.0})
 
 ```
+
+## 11.4 Evaluation Metrics: Exact Match & F1
+Use the SQuAD metric to compute EM and F1 on the toy set:
+```python
+from evaluate import load
+
+squad = load("squad")
+
+# 1. Generate predictions
+preds = []
+for example in ds:
+    qa_input = {
+        "question": example["question"],
+        "context":  example["context"]
+    }
+    out = qa(question=example["question"], context=example["context"])
+    preds.append({
+        "id": example["id"],
+        "prediction_text": out["answer"]
+    })
+
+# 2. Prepare references
+refs = [{"id": ex["id"], "answers": ex["answers"]} for ex in ds]
+
+# 3. Compute metrics
+results = squad.compute(predictions=preds, references=refs)
+print(f"Exact Match = {results['exact_match']:.2f}, F1 = {results['f1']:.2f}")
+
+```
+### Output:
+```text
+Exact Match = 100.00, F1 = 100.00
+
+```
