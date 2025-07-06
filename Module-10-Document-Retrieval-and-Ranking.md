@@ -106,3 +106,15 @@ Query: 'document themes'
 0.00 → The quick brown fox jumps over the lazy dog.
 
 ```
+## What’s happening?
+
+### The query
+The phrase `"The jumping fox"` is lowercased and split into tokens:
+
+```python
+q_tokens = ["the", "jumping", "fox"]
+```
+###  Scoring documents
+BM25 computes a relevance score for each document by summing, over each query token, the term’s BM25 contribution in that document:
+![image](https://github.com/user-attachments/assets/3987a308-487c-4a85-ad83-4bb01ad15506)
+Here, “jumping” does not appear in any document (so contributes 0), while “fox” and “the” do.
