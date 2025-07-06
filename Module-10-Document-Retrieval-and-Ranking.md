@@ -147,3 +147,125 @@ BM25 sorts documents by descending score, so the retriever returns:
 3. **Doc 2** (score 0.00)
 
 This demonstrates how BM25 ranks documents by matching query terms weighted by their importance (IDF) and normalised for document length.  
+
+## 10.3 Semantic Search with Sentence Embeddings
+```python
+# 1. Install sentence-transformers into this notebook’s environment
+# (run once per kernel)
+%pip install --quiet sentence-transformers
+
+# 2. Imports
+import os
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"  # only errors
+from sentence_transformers import SentenceTransformer, util
+
+# 3. Sample corpus
+docs = [
+    "The cat sat on the mat.",
+    "Dogs and cats living together.",
+    "The quick brown fox jumps over the lazy dog.",
+    "I love my pet cat.",
+    "My neighbour has three dogs.",
+    "Foxes are wild animals."
+]
+
+# 4. Load a small embedding model
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+# 5. Encode the corpus into dense vectors
+corpus_emb = model.encode(docs, convert_to_tensor=True)
+
+# 6. Semantic retrieval function
+def retrieve_semantic(query, top_k=3):
+    # Encode the query
+    q_emb = model.encode(query, convert_to_tensor=True)
+    # Search the corpus by embedding similarity
+    hits = util.semantic_search(q_emb, corpus_emb, top_k=top_k)[0]
+    return [(docs[hit['corpus_id']], hit['score']) for hit in hits]
+
+# 7. Demo
+query = "What are the topics of these documents?"
+print(f"Query: {query}\n")
+for doc, score in retrieve_semantic(query, top_k=3):
+    print(f"{score:.3f} → {doc}")
+
+```
+### Output:
+```text
+0.120 → Dogs and cats living together.
+0.020 → Foxes are wild animals.
+0.014 → The quick brown fox jumps over the lazy dog.
+```
+
+## 10.4 Evaluation: Precision@K & Mean Average Precision
+```python
+# tfidf_map_evaluation.ipynb
+
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# --- 1. Sample corpus (same as before) ---
+docs = [
+    "The cat sat on the mat.",
+    "Dogs and cats living together.",
+    "The quick brown fox jumps over the lazy dog.",
+    "I love my pet cat.",
+    "My neighbour has three dogs.",
+    "Foxes are wild animals."
+]
+
+# --- 2. Build TF–IDF matrix once ---
+vectorizer = TfidfVectorizer(stop_words='english')
+X = vectorizer.fit_transform(docs)   # shape = (n_docs, n_terms)
+
+# --- 3. Define a TF–IDF retriever ---
+def retrieve_tfidf(query: str, top_k: int = 5):
+    """
+    Return the top_k documents (and their scores) ranked by cosine similarity
+    between the TF–IDF vector of the query and each document.
+    """
+    q_vec  = vectorizer.transform([query])       # shape = (1, n_terms)
+    scores = cosine_similarity(q_vec, X).flatten()  # shape = (n_docs,)
+    top_idx = np.argsort(scores)[::-1][:top_k]
+    return [(docs[i], scores[i]) for i in top_idx]
+
+# --- 4. Define evaluation metrics ---
+qrels = {
+    "summarize documents": [1],    # expect docs[1] to be relevant
+    "convert languages": [2]       # expect docs[2] to be relevant
+}
+
+def precision_at_k(retrieved, relevant, k):
+    retrieved_docs = [doc for doc, _ in retrieved[:k]]
+    hits = sum(1 for doc in retrieved_docs if docs.index(doc) in relevant)
+    return hits / k
+
+def average_precision(retrieved, relevant):
+    hits = 0
+    score = 0.0
+    for i, (doc, _) in enumerate(retrieved, start=1):
+        if docs.index(doc) in relevant:
+            hits += 1
+            score += hits / i
+    return score / len(relevant) if relevant else 0.0
+
+# --- 5. Compute Mean Average Precision (MAP) ---
+map_score = 0.0
+for query, rel in qrels.items():
+    retrieved = retrieve_tfidf(query, top_k=5)
+    ap = average_precision(retrieved, rel)
+    print(f"AP for '{query}': {ap:.3f}")
+    map_score += ap
+
+map_score /= len(qrels)
+print(f"\nMean Average Precision (MAP): {map_score:.3f}")
+
+```
+### Output:
+```text
+AP for 'summarize documents': 0.200
+AP for 'convert languages': 0.250
+
+Mean Average Precision (MAP): 0.225
+```
