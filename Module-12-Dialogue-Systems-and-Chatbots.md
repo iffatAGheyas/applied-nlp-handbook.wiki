@@ -145,3 +145,29 @@ def generative_chatbot():
 
 ```
 ![image](https://github.com/user-attachments/assets/dc886150-7cf1-43af-a496-62754f1a2aba)
+
+## 12.4 Evaluation of Chatbots
+
+Basic metrics for conversational agents:
+
+- **BLEU** between bot responses and reference replies (for retrieval/generative systems).  
+- **Perplexity** of the dialogue model on held-out prompts.  
+- **Human evaluation**: fluency, relevance, coherence.  
+```python
+# 1. Install sacrebleu (once per kernel)
+%pip install --quiet sacrebleu
+
+# 2. Compute sentence‐level BLEU
+from sacrebleu import sentence_bleu
+
+reference  = "Hello! How can I help you today?"
+hypothesis = "Hi! What can I do for you?"
+
+bleu = sentence_bleu(hypothesis, [reference])
+print(f"BLEU = {bleu.score:.2f}")
+
+```
+### Output:
+```text
+BLEU = 11.99
+```
