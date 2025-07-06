@@ -118,3 +118,32 @@ q_tokens = ["the", "jumping", "fox"]
 BM25 computes a relevance score for each document by summing, over each query token, the term’s BM25 contribution in that document:
 ![image](https://github.com/user-attachments/assets/3987a308-487c-4a85-ad83-4bb01ad15506)
 Here, “jumping” does not appear in any document (so contributes 0), while “fox” and “the” do.
+
+### Why those scores?
+
+#### Doc 3  
+*“The quick brown fox jumps over the lazy dog.”*  
+- Contains “fox” (once) and “the” (twice).  
+- Yields the highest score (≈ 2.46) because “fox” is relatively rare (high IDF) and “the” matches twice.
+
+#### Doc 1  
+*“The cat sat on the mat.”*  
+- Contains “the” twice but no “fox”.  
+- Moderate score (≈ 1.44) from the two “the” matches.
+
+#### Doc 2  
+*“Dogs and cats living together.”*  
+- Contains neither “fox” nor “the”.  
+- Score = 0.00, since none of the query tokens appear.
+
+---
+
+### Ranking
+
+BM25 sorts documents by descending score, so the retriever returns:
+
+1. **Doc 3** (score ≈ 2.46)  
+2. **Doc 1** (score ≈ 1.44)  
+3. **Doc 2** (score 0.00)
+
+This demonstrates how BM25 ranks documents by matching query terms weighted by their importance (IDF) and normalised for document length.  
