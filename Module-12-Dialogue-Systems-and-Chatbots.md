@@ -109,3 +109,39 @@ You: bye
 Bot: Goodbye! Have a great day. 
 
 ```
+## 12.3 Generative Chatbot with DialoGPT
+Leverage a pretrained transformer for free-form conversation:
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("microsoft/DialoGPT-small")
+model     = AutoModelForCausalLM.from_pretrained("microsoft/DialoGPT-small")
+
+def generative_chatbot():
+    print("DialoGPT: Hello! Type 'exit' to quit.")
+    chat_history_ids = None
+    while True:
+        user_input = input("You: ")
+        if user_input.lower() in ["exit","bye"]:
+            print("DialoGPT: Goodbye!")
+            break
+        new_input_ids = tokenizer.encode(user_input + tokenizer.eos_token, return_tensors='pt')
+        bot_input_ids = new_input_ids if chat_history_ids is None else \
+            torch.cat([chat_history_ids, new_input_ids], dim=-1)
+        chat_history_ids = model.generate(
+            bot_input_ids,
+            max_length=1000,
+            pad_token_id=tokenizer.eos_token_id
+        )
+        response = tokenizer.decode(
+            chat_history_ids[:, bot_input_ids.shape[-1]:][0],
+            skip_special_tokens=True
+        )
+        print("DialoGPT:", response)
+
+# Uncomment to try it:
+# generative_chatbot()
+
+```
+![image](https://github.com/user-attachments/assets/dc886150-7cf1-43af-a496-62754f1a2aba)
