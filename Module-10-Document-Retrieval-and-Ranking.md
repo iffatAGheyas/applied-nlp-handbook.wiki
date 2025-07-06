@@ -40,3 +40,69 @@ for doc, score in retrieve_tfidf("summarize documents", top_k=3):
 0.306 → Topic modeling uncovers themes in a collection of documents.
 0.000 → Question answering systems find answers in passages.
 ```
+## 10.2 BM25 Retrieval with rank_bm25
+```python
+# pure_python_bm25.ipynb
+
+import math
+from collections import Counter
+
+# 1. Sample corpus
+docs = [
+    "The cat sat on the mat.",
+    "Dogs and cats living together.",
+    "The quick brown fox jumps over the lazy dog.",
+    "I love my pet cat.",
+    "My neighbour has three dogs.",
+    "Foxes are wild animals."
+]
+
+# 2. Tokenize and compute document frequencies
+tokenized_docs = [doc.lower().split() for doc in docs]
+N = len(tokenized_docs)
+df = Counter(term for doc in tokenized_docs for term in set(doc))
+
+# 3. Compute IDF values
+idf = {term: math.log((N - df_t + 0.5) / (df_t + 0.5) + 1) for term, df_t in df.items()}
+
+# 4. Precompute average document length
+avgdl = sum(len(doc) for doc in tokenized_docs) / N
+
+# 5. BM25 scoring function
+def bm25_score(query_tokens, k1=1.5, b=0.75):
+    scores = []
+    for doc in tokenized_docs:
+        doc_len = len(doc)
+        score = 0.0
+        freqs = Counter(doc)
+        for term in query_tokens:
+            if term not in freqs:
+                continue
+            freq = freqs[term]
+            numerator = freq * (k1 + 1)
+            denominator = freq + k1 * (1 - b + b * doc_len / avgdl)
+            score += idf.get(term, 0.0) * numerator / denominator
+        scores.append(score)
+    return scores
+
+# 6. Retrieval wrapper
+def retrieve_bm25(query, top_k=3):
+    q_tokens = query.lower().split()
+    scores = bm25_score(q_tokens)
+    top_indices = sorted(range(N), key=lambda i: scores[i], reverse=True)[:top_k]
+    return [(docs[i], scores[i]) for i in top_indices]
+
+# 7. Demo
+print("Query: 'document themes'")
+for doc, score in retrieve_bm25("document themes", top_k=3):
+    print(f"{score:.2f} → {doc}")
+
+```
+### Output:
+```text
+Query: 'document themes'
+0.00 → The cat sat on the mat.
+0.00 → Dogs and cats living together.
+0.00 → The quick brown fox jumps over the lazy dog.
+
+```
