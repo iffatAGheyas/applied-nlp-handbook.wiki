@@ -60,3 +60,52 @@ ChatBot: Sorry, I don't understand.
 You:  exit
 ChatBot: Talk to you later!
 ```
+
+## 12.2 Retrieval-Based Chatbot with TF–IDF
+Retrieve the most similar canned response from a small corpus:
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# 1. Predefined Q&A pairs
+qa_pairs = [
+    ("hello", "Hello! How can I help you today?"),
+    ("what is your name", "I am ChatBot."),
+    ("how do you work", "I use NLP techniques to respond."),
+    ("bye", "Goodbye! Have a great day."),
+]
+
+questions, answers = zip(*qa_pairs)
+vectorizer = TfidfVectorizer().fit(questions)
+q_vecs = vectorizer.transform(questions)
+
+def retrieve_chatbot(query):
+    q = vectorizer.transform([query])
+    sims = cosine_similarity(q, q_vecs)[0]
+    idx  = sims.argmax()
+    return answers[idx]
+
+# Demo
+for prompt in ["hello", "tell me your name", "how are you", "Would you like me to give you a new name", "bye"]:
+    print("You:", prompt)
+    print("Bot:", retrieve_chatbot(prompt), "\n")
+
+```
+### Output:
+```text
+You: hello
+Bot: Hello! How can I help you today? 
+
+You: tell me your name
+Bot: I am ChatBot. 
+
+You: how are you
+Bot: I use NLP techniques to respond. 
+
+You: Would you like me to give you a new name
+Bot: I use NLP techniques to respond. 
+
+You: bye
+Bot: Goodbye! Have a great day. 
+
+```
