@@ -46,6 +46,9 @@ ChatBot: Hello! Type 'exit' to quit.
 You: 
 
 ```
+At the You: prompt click into the input box, type your message (e.g. hello), and press Enter. The bot will respond, and you keep typing until you enter exit.
+
+
 
 ### Output:
 ```text
